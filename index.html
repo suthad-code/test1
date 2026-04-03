@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>แบบทดสอบแนวคิดการออกแบบเครื่องจักรกล</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background-color: #f0f4f8;
+        }
+        .quiz-container {
+            max-width: 500px;
+            margin: auto;
+        }
+        .option-btn {
+            transition: all 0.2s ease;
+            text-align: left;
+        }
+        .option-btn:active {
+            transform: scale(0.98);
+        }
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+
+    <div class="quiz-container bg-white rounded-3xl shadow-xl overflow-hidden">
+        <!-- Progress Bar -->
+        <div class="w-full bg-gray-200 h-2">
+            <div id="progress" class="bg-blue-500 h-2 transition-all duration-500" style="width: 0%"></div>
+        </div>
+
+        <div id="quiz-content" class="p-6">
+            <!-- Dynamic Content Here -->
+        </div>
+    </div>
+
+    <script>
+        const quizData = [
+            {
+                question: "ข้อใดคือ 'แก่นแท้ของการออกแบบเครื่องจักรกล' ตามที่ระบุในเอกสาร?",
+                options: ["ความสวยงาม, ความเร็ว, ราคาถูก", "ประสิทธิภาพ, ความปลอดภัย, หลักวิศวกรรม", "ความล้ำสมัย, การตลาด, กำไร", "วัสดุหายาก, ช่างฝีมือ, ความซับซ้อน"],
+                correct: 1,
+                explain: "แก่นแท้ของการออกแบบประกอบด้วย Efficiency (ประสิทธิภาพ), Safety (ความปลอดภัย) และ Engineering (หลักวิศวกรรมบนฐานความรู้ทางวิทยาศาสตร์)"
+            },
+            {
+                question: "สมการแห่งการสร้างสรรค์ V = I + C ตัวอักษร 'V' หมายถึงอะไร?",
+                options: ["Velocity (ความเร็ว)", "Volume (ปริมาณ)", "Value Creation (การสร้างคุณค่า)", "Variable (ตัวแปร)"],
+                correct: 2,
+                explain: "V ย่อมาจาก Value Creation หรือการสร้างคุณค่าที่ใช้งานได้จริง"
+            },
+            {
+                question: "สมการ V = I + C ตัวอักษร 'C' หมายถึงอะไร?",
+                options: ["Craft (งานฝีมือ)", "Creative (สร้างสรรค์)", "Calculation (การคำนวณ)", "Control (การควบคุม)"],
+                correct: 0,
+                explain: "C คือ Craft หรือการเปลี่ยนจินตนาการให้เป็นชิ้นงานที่จับต้องได้ด้วยทักษะฝีมือ"
+            },
+            {
+                question: "ขั้นตอนแรกใน 'เส้นทางสู่การสร้างจริง' (Design Roadmap) คืออะไร?",
+                options: ["การวาดแบบร่าง", "การรวบรวมข้อจำกัด", "กำหนดเป้าหมาย (Objectives)", "จัดทำรายการวัสดุ (BOM)"],
+                correct: 2,
+                explain: "ขั้นตอนที่ 1 คือการพิจารณาเป้าหมายและวัตถุประสงค์ว่า 'ทำไปทำไม?'"
+            },
+            {
+                question: "การจัดทำแบบสั่งงาน (Drawings) และ BOM อยู่ในขั้นตอนใด?",
+                options: ["Step 1: Objectives", "Step 2: Design", "Step 3: Execution (เอกสารสั่งผลิต)", "Step 4: Maintenance"],
+                correct: 2,
+                explain: "Step 3 คือการเตรียมเอกสารสำหรับการผลิตจริง เช่น แบบสั่งงาน และรายการวัสดุ (Bill of Materials)"
+            },
+            {
+                question: "Copy+ Design คือที่มาของการออกแบบในลักษณะใด?",
+                options: ["การสร้างสิ่งใหม่จากทฤษฎี", "การลอกเลียนแบบแล้วพัฒนาต่อยอด", "การแก้ปัญหาเฉพาะหน้า", "การออกแบบตามความฝัน"],
+                correct: 1,
+                explain: "Copy+ Design คือการนำแบบที่มีอยู่แล้วมาพัฒนา (Improvement) ให้ดียิ่งขึ้น"
+            },
+            {
+                question: "ที่มาของการออกแบบที่เกิดจาก 'ความจำเป็น' (Necessity) มักเริ่มจากอะไร?",
+                options: ["ห้องวิจัย R&D", "ทฤษฎีควอนตัม", "ปัญหาในการทำงาน", "ความต้องการความสวยงาม"],
+                correct: 2,
+                explain: "ปัญหาในการทำงานคือบ่อเกิดสำคัญที่ทำให้ต้องสร้างเครื่องจักรเข้ามาช่วยแก้ปัญหา"
+            },
+            {
+                question: "หมวดหมู่ 'Power-driven' (ส่งกำลังและขับเคลื่อน) เน้นที่อุปกรณ์ชนิดใด?",
+                options: ["แขนกล CNC", "มอเตอร์, สายพาน, เฟือง", "กระบอกสูบไฮดรอลิก", "ระบบสุญญากาศ"],
+                correct: 1,
+                explain: "Power-driven เน้นการส่งถ่ายกำลังผ่านอุปกรณ์ เช่น มอเตอร์ เกียร์ และสายพาน"
+            },
+            {
+                question: "หุ่นยนต์แขนกลและเครื่อง CNC จัดอยู่ในหมวดหมู่การออกแบบใด?",
+                options: ["Sealed Systems", "Power-driven", "Path-controlled (ควบคุมตามเส้นทาง)", "Manual Operation"],
+                correct: 2,
+                explain: "Path-controlled เป็นระบบที่เคลื่อนที่ตามคำสั่งที่แม่นยำ เช่น หุ่นยนต์ และเครื่อง CNC"
+            },
+            {
+                question: "ระบบกระบอกสูบไฮดรอลิกจัดอยู่ในกลุ่มใด?",
+                options: ["Power-driven", "Sealed Systems (อุปกรณ์ป้องกันการรั่วซึม)", "Path-controlled", "Creative Craft"],
+                correct: 1,
+                explain: "ไฮดรอลิกและนิวแมติกจัดเป็น Sealed Systems เพราะต้องการสภาวะปิดและควบคุมการไหล"
+            },
+            {
+                question: "ข้อใดคือส่วนประกอบในขั้นตอนที่ 2 (Design)?",
+                options: ["การตั้งงบประมาณ", "การรวบรวมข้อจำกัด และวาดแบบร่าง", "การขายสินค้า", "การทำลายซากเครื่องจักร"],
+                correct: 1,
+                explain: "ขั้นตอน Design ประกอบด้วยการรวบรวมข้อจำกัด (Constraints) การร่างแบบ (Sketch) และการคำนวณ"
+            },
+            {
+                question: "ในการออกแบบเครื่องจักร 'ความปลอดภัย' (Safety) ต้องคำนึงถึงใครเป็นสำคัญ?",
+                options: ["เจ้าของบริษัท", "ผู้ออกแบบ", "ผู้ใช้งาน", "ช่างซ่อมบำรุง"],
+                correct: 2,
+                explain: "การออกแบบต้องตอบสนองความต้องการและมีความปลอดภัยสูงสุดต่อผู้ใช้งาน"
+            },
+            {
+                question: "เครื่องจักรกลที่ทำงานได้ 'คุ้มค่า' สอดคล้องกับแก่นแท้ข้อใด?",
+                options: ["Efficiency (ประสิทธิภาพ)", "Engineering (หลักวิศวกรรม)", "Safety (ความปลอดภัย)", "Creative (ความคิดสร้างสรรค์)"],
+                correct: 0,
+                explain: "Efficiency คือกระบวนการคิดและสร้างที่ทำงานได้อย่างคุ้มค่าที่สุด"
+            },
+            {
+                question: "ข้อใดไม่ใช่ที่มาของแรงบันดาลใจในการออกแบบที่ระบุในเอกสาร?",
+                options: ["ความจำเป็น", "ทฤษฎีพื้นฐาน", "ความสวยงามเพียงอย่างเดียว", "การต่อยอด"],
+                correct: 2,
+                explain: "ในเอกสารเน้น ความจำเป็น (Necessity), ทฤษฎี (Basic Theory) และการต่อยอด (Improvement)"
+            },
+            {
+                question: "ลูกเบี้ยว (Cam) และข้อเหวี่ยง (Crank) ทำหน้าที่อะไรในระบบ Path-controlled?",
+                options: ["ป้องกันการรั่วซึม", "เปลี่ยนพลังงานไฟฟ้า", "บังคับการเคลื่อนที่ตามเส้นทางที่กำหนด", "ลดความร้อน"],
+                correct: 2,
+                explain: "อุปกรณ์เหล่านี้ใช้ควบคุมทิศทางและระยะการเคลื่อนที่ให้เป็นไปตามคำสั่ง"
+            },
+            {
+                question: "ระบบนิวแมติก (Pneumatic) ใช้สื่อใดในการทำงาน?",
+                options: ["น้ำมัน", "น้ำ", "อากาศ", "ไฟฟ้า"],
+                correct: 2,
+                explain: "นิวแมติกคือระบบที่ใช้ลมอัดหรืออากาศในการทำงาน"
+            },
+            {
+                question: "การผสานจินตนาการเข้ากับอะไรที่ทำให้งานออกแบบสมบูรณ์แบบ?",
+                options: ["การตลาด", "คุณค่าที่ใช้งานได้จริง", "งบประมาณมหาศาล", "ความรวดเร็ว"],
+                correct: 1,
+                explain: "งานที่สมบูรณ์เกิดจากการผสานจินตนาการเข้ากับการสร้างคุณค่า (Value) ที่ใช้ได้จริง"
+            },
+            {
+                question: "โมดูล (Module) และจำนวนฟัน (Teeth) เป็นพารามิเตอร์ของอุปกรณ์ใดในแบบ?",
+                options: ["สายพาน", "มอเตอร์", "เฟือง (Gear)", "ตลับลูกปืน"],
+                correct: 2,
+                explain: "Module และ Teeth เป็นค่ากำหนดมาตรฐานในการออกแบบเฟือง"
+            },
+            {
+                question: "BOM ย่อมาจากคำว่าอะไร?",
+                options: ["Body of Material", "Bill of Materials", "Basic of Machine", "Build of Mechanical"],
+                correct: 1,
+                explain: "Bill of Materials คือรายการวัสดุและอุปกรณ์ทั้งหมดที่ต้องใช้ในโครงการ"
+            },
+            {
+                question: "หลักวิศวกรรม (Engineering) เน้นความแม่นยำด้านใด?",
+                options: ["การกะระยะด้วยสายตา", "ฐานความรู้ทางวิทยาศาสตร์และเทคนิค", "การเดาสุ่ม", "ความสวยงามภายนอก"],
+                correct: 1,
+                explain: "Engineering ทำงานบนฐานความรู้ทางวิทยาศาสตร์และเทคนิคที่แม่นยำ"
+            }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+        let answered = false;
+
+        function loadQuestion() {
+            answered = false;
+            const data = quizData[currentQuestion];
+            const progress = ((currentQuestion + 1) / quizData.length) * 100;
+            document.getElementById('progress').style.width = progress + "%";
+
+            let html = `
+                <div class="fade-in">
+                    <div class="flex justify-between items-center mb-4">
+                        <span class="text-sm font-semibold text-blue-600 uppercase tracking-wide">ข้อที่ ${currentQuestion + 1} / ${quizData.length}</span>
+                        <span class="text-sm font-medium text-gray-500">คะแนน: ${score}</span>
+                    </div>
+                    <h2 class="text-xl font-semibold text-gray-800 mb-6 leading-tight">${data.question}</h2>
+                    <div class="space-y-3">
+                        ${data.options.map((option, index) => `
+                            <button onclick="checkAnswer(${index})" id="opt-${index}" class="option-btn w-full p-4 border-2 border-gray-100 rounded-2xl hover:border-blue-500 hover:bg-blue-50 focus:outline-none">
+                                <div class="flex items-center">
+                                    <span class="w-8 h-8 flex items-center justify-center rounded-full bg-gray-100 mr-3 text-sm font-bold text-gray-500">${String.fromCharCode(65 + index)}</span>
+                                    <span class="text-gray-700">${option}</span>
+                                </div>
+                            </button>
+                        `).join('')}
+                    </div>
+                    <div id="feedback" class="mt-6 hidden">
+                        <div id="feedback-box" class="p-4 rounded-2xl mb-4">
+                            <p id="result-text" class="font-bold mb-1"></p>
+                            <p id="explain-text" class="text-sm opacity-90"></p>
+                        </div>
+                        <div class="flex gap-2">
+                            ${currentQuestion > 0 ? `<button onclick="prevQuestion()" class="flex-1 py-4 bg-gray-100 text-gray-600 rounded-2xl font-bold hover:bg-gray-200 transition">ย้อนกลับ</button>` : ''}
+                            <button onclick="nextQuestion()" class="flex-[2] py-4 bg-blue-600 text-white rounded-2xl font-bold hover:bg-blue-700 shadow-lg shadow-blue-200 transition">
+                                ${currentQuestion === quizData.length - 1 ? 'ดูผลคะแนน' : 'ข้อถัดไป'}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            document.getElementById('quiz-content').innerHTML = html;
+        }
+
+        window.checkAnswer = function(index) {
+            if (answered) return;
+            answered = true;
+            const data = quizData[currentQuestion];
+            const feedback = document.getElementById('feedback');
+            const feedbackBox = document.getElementById('feedback-box');
+            const resultText = document.getElementById('result-text');
+            const explainText = document.getElementById('explain-text');
+            
+            // Highlight answers
+            const correctBtn = document.getElementById(`opt-${data.correct}`);
+            const selectedBtn = document.getElementById(`opt-${index}`);
+
+            if (index === data.correct) {
+                score++;
+                resultText.innerText = "ถูกต้อง! 🎉";
+                feedbackBox.className = "p-4 rounded-2xl mb-4 bg-green-100 text-green-800 border border-green-200";
+                selectedBtn.classList.add('border-green-500', 'bg-green-50');
+            } else {
+                resultText.innerText = "ผิดแล้ว... ❌";
+                feedbackBox.className = "p-4 rounded-2xl mb-4 bg-red-100 text-red-800 border border-red-200";
+                selectedBtn.classList.add('border-red-500', 'bg-red-50');
+                correctBtn.classList.add('border-green-500', 'bg-green-50');
+            }
+
+            explainText.innerText = "คำอธิบาย: " + data.explain;
+            feedback.classList.remove('hidden');
+            
+            // Disable all buttons
+            document.querySelectorAll('.option-btn').forEach(btn => btn.disabled = true);
+        }
+
+        window.nextQuestion = function() {
+            if (currentQuestion < quizData.length - 1) {
+                currentQuestion++;
+                loadQuestion();
+            } else {
+                showResult();
+            }
+        }
+
+        window.prevQuestion = function() {
+            if (currentQuestion > 0) {
+                currentQuestion--;
+                // Note: score won't be deducted here for simplicity in this version
+                loadQuestion();
+            }
+        }
+
+        function showResult() {
+            const percentage = (score / quizData.length) * 100;
+            let message = "";
+            if (percentage >= 80) message = "ยอดเยี่ยมมาก! คุณมีความเข้าใจพื้นฐานที่แน่นหนา";
+            else if (percentage >= 50) message = "ดีพอใช้! ลองทบทวนจุดที่ผิดพลาดดูอีกครั้งนะ";
+            else message = "พยายามต่อไป! การเรียนรู้ออกแบบต้องใช้เวลา";
+
+            document.getElementById('quiz-content').innerHTML = `
+                <div class="text-center fade-in py-8">
+                    <div class="inline-block p-6 rounded-full bg-blue-50 mb-6">
+                        <span class="text-5xl">🏆</span>
+                    </div>
+                    <h2 class="text-3xl font-bold text-gray-800 mb-2">จบการทดสอบ!</h2>
+                    <p class="text-gray-500 mb-6">คุณทำคะแนนได้</p>
+                    <div class="text-6xl font-black text-blue-600 mb-4">${score}<span class="text-2xl text-gray-400">/${quizData.length}</span></div>
+                    <div class="bg-gray-50 p-4 rounded-2xl mb-8">
+                        <p class="text-gray-700">${message}</p>
+                    </div>
+                    <button onclick="location.reload()" class="w-full py-4 bg-blue-600 text-white rounded-2xl font-bold hover:bg-blue-700 transition">ทำแบบทดสอบอีกครั้ง</button>
+                </div>
+            `;
+            document.getElementById('progress').style.width = "100%";
+        }
+
+        // Initialize
+        window.onload = loadQuestion;
+    </script>
+</body>
+</html>
